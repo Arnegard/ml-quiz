@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Statistik & Machine Learning Quiz</title>
+  <style>
+
+:root{--bg:#f4f6fb;--panel:#fff;--text:#16181d;--muted:#667085;--border:#e4e7ec;--accent:#4f46e5;--accent2:#eef2ff;--good:#15803d;--bad:#b42318;--shadow:0 18px 50px rgba(16,24,40,.08)}
+:root.dark{--bg:#111318;--panel:#191c23;--text:#f5f7fa;--muted:#a6adbb;--border:#2d323c;--accent:#8b83ff;--accent2:#232642;--good:#4ade80;--bad:#fb7185;--shadow:0 18px 50px rgba(0,0,0,.3)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+button,select,input{font:inherit}.app-shell{max-width:1100px;margin:0 auto;padding:28px 20px 60px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.eyebrow{font-size:12px;letter-spacing:.16em;font-weight:800;color:var(--accent)}h1{margin:4px 0 0;font-size:clamp(28px,4vw,42px)}h2{margin:0 0 10px}p{color:var(--muted);line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.mode-card{cursor:pointer;transition:.18s transform,.18s border-color}.mode-card:hover{transform:translateY(-2px);border-color:var(--accent)}.mode-title{font-weight:800;font-size:20px;margin-bottom:6px}.mode-desc{color:var(--muted)}
+button{border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--accent);color:white;font-weight:700}button.secondary{background:var(--accent2);color:var(--accent)}button.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}button.danger{background:#dc2626}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}label{display:flex;flex-direction:column;gap:8px;font-weight:700}select,input{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.quiz-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.badges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}.badge{background:var(--accent2);color:var(--accent);border-radius:999px;padding:7px 10px;font-size:13px;font-weight:800}
+.progress{height:10px;background:var(--border);border-radius:999px;overflow:hidden;margin:16px 0 24px}.progress>div{height:100%;background:var(--accent);width:0}.question{font-size:clamp(20px,2.6vw,30px);font-weight:800;line-height:1.3;margin-bottom:20px}.answers{display:grid;gap:12px}
+.answer{width:100%;text-align:left;padding:16px 18px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;font-weight:700}.answer:hover{border-color:var(--accent)}.answer.correct{border-color:var(--good)}.answer.wrong{border-color:var(--bad)}
+.feedback{margin-top:18px;padding:16px;border-radius:14px;background:var(--accent2)}.feedback strong{color:var(--text)}.meta{color:var(--muted);font-size:14px}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px}.stat .num{font-size:28px;font-weight:900}
+.table{width:100%;border-collapse:collapse;margin-top:12px}.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--border)}.good{color:var(--good);font-weight:800}.bad{color:var(--bad);font-weight:800}
+@media(max-width:760px){.grid,.controls,.stat-grid{grid-template-columns:1fr}.quiz-head{flex-direction:column}}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">INTERAKTIVT PROV</div>
+        <h1>Statistik & Machine Learning</h1>
+      </div>
+      <button id="themeBtn" class="ghost" aria-label="Byt tema">☾</button>
+    </header>
+    <main id="app"></main>
+  </div>
+  <script>
+window.QUESTIONS = [
+  {
+    "category": "Statistik",
+    "difficulty": "Lätt",
+    "question": "Vad är en viktig skillnad mellan parametrisk och icke-parametrisk statistik?",
+    "correct": "Parametriska metoder bygger ofta på antaganden om populationens fördelning.",
+    "wrong": [
+      "Icke-parametriska metoder kräver alltid normalfördelning.",
+      "Parametriska metoder kan bara användas på kategoriska data.",
+      "Det finns ingen principiell skillnad mellan dem."
+    ],
+    "explanation": "Parametriska metoder gör ofta antaganden om exempelvis normalfördelning och parametrar som medelvärde och varians."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Lätt",
+    "question": "Vilket av följande är ett parametriskt test?",
+    "correct": "t-test",
+    "wrong": [
+      "Mann-Whitney U-test",
+      "Kruskal-Wallis-test",
+      "Spearmans rangkorrelation"
+    ],
+    "explanation": "t-test är parametriskt och används ofta för att jämföra medelvärden."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Lätt",
+    "question": "Vilket av följande är ett icke-parametriskt test?",
+    "correct": "Mann-Whitney U-test",
+    "wrong": [
+      "Oberoende t-test",
+      "ANOVA",
+      "Pearsons korrelation"
+    ],
+    "explanation": "Mann-Whitney U-test är ett vanligt icke-parametriskt alternativ till oberoende t-test."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Du jämför två oberoende grupper. Data är kraftigt snedfördelad och stickprovet är litet. Vilket test är ofta lämpligt?",
+    "correct": "Mann-Whitney U-test",
+    "wrong": [
+      "Paired t-test",
+      "Pearsons korrelation",
+      "PCA"
+    ],
+    "explanation": "Mann-Whitney U-test kräver inte normalfördelning på samma sätt som ett parametriskt t-test."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Du vill jämföra medelvärdet i tre oberoende grupper och parametriska antaganden är rimliga. Vilket test passar bäst?",
+    "correct": "Envägs-ANOVA",
+    "wrong": [
+      "Mann-Whitney U-test",
+      "Paired t-test",
+      "Spearmans korrelation"
+    ],
+    "explanation": "ANOVA används för att jämföra medelvärden mellan fler än två grupper."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Vilket icke-parametriskt test är ett vanligt alternativ till envägs-ANOVA för oberoende grupper?",
+    "correct": "Kruskal-Wallis-test",
+    "wrong": [
+      "Wilcoxon signed-rank",
+      "Pearsons korrelation",
+      "Chi-två-test"
+    ],
+    "explanation": "Kruskal-Wallis används för jämförelser mellan flera oberoende grupper utan samma parametriska antaganden som ANOVA."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Lätt",
+    "question": "Varför räcker det inte att visuellt jämföra två stapelhöjder för att avgöra om skillnaden är statistiskt säkerställd?",
+    "correct": "Den observerade skillnaden kan bero på slumpmässig variation.",
+    "wrong": [
+      "Stapeldiagram kan inte visa numeriska värden.",
+      "Staplar får aldrig ha olika höjd.",
+      "Statistiska test används bara för textdata."
+    ],
+    "explanation": "Ett diagram visar en observerad skillnad men inte hur sannolik skillnaden är givet slumpvariation."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Vad beskriver ett p-värde i en klassisk hypotesprövning bäst?",
+    "correct": "Hur förenliga data är med nollhypotesen, uttryckt som sannolikheten för lika eller mer extrema data under nollhypotesen.",
+    "wrong": [
+      "Sannolikheten att nollhypotesen är sann.",
+      "Sannolikheten att forskningshypotesen är sann.",
+      "Storleken på effekten i populationen."
+    ],
+    "explanation": "P-värdet är inte sannolikheten att hypotesen är sann, utan beräknas under antagandet att nollhypotesen gäller."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Svår",
+    "question": "Ett resultat har p = 0,03 och signifikansnivån är 0,05. Vad är korrekt?",
+    "correct": "Resultatet betraktas som statistiskt signifikant vid 5 %-nivån.",
+    "wrong": [
+      "Nollhypotesen är bevisad falsk.",
+      "Effekten är garanterat praktiskt viktig.",
+      "Det finns exakt 3 % risk att resultatet beror på slumpen."
+    ],
+    "explanation": "p < 0,05 innebär statistisk signifikans enligt den valda tröskeln, men säger inte att effekten är stor eller viktig."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Vad är skillnaden mellan statistisk signifikans och praktisk betydelse?",
+    "correct": "Statistisk signifikans handlar om evidens mot nollhypotesen, medan praktisk betydelse handlar om effektens faktiska storlek och relevans.",
+    "wrong": [
+      "De betyder exakt samma sak.",
+      "Praktisk betydelse avgörs endast av p-värdet.",
+      "Statistisk signifikans gäller bara maskininlärning."
+    ],
+    "explanation": "En mycket liten effekt kan bli statistiskt signifikant i stora stickprov utan att vara praktiskt viktig."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Vilket mått hjälper dig bedöma hur stor en skillnad är, snarare än bara om den är statistiskt signifikant?",
+    "correct": "Effektstorlek",
+    "wrong": [
+      "p-värde enbart",
+      "Stickprovs-ID",
+      "Antal kolumner"
+    ],
+    "explanation": "Effektstorlek, till exempel Cohen's d, beskriver storleken på en effekt."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Svår",
+    "question": "Vad händer generellt med ett konfidensintervall när stickprovsstorleken ökar, allt annat lika?",
+    "correct": "Det tenderar att bli smalare.",
+    "wrong": [
+      "Det blir alltid bredare.",
+      "Det försvinner helt.",
+      "Det måste centreras kring noll."
+    ],
+    "explanation": "Större stickprov ger ofta mer precisa skattningar och därmed smalare konfidensintervall."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Medel",
+    "question": "Vilken korrelationsmetod är ofta lämplig för monoton men inte nödvändigtvis linjär relation eller ordinaldata?",
+    "correct": "Spearmans rangkorrelation",
+    "wrong": [
+      "Pearsons korrelation",
+      "ANOVA",
+      "Kaplan-Meier"
+    ],
+    "explanation": "Spearman arbetar med rangordningar och kräver inte ett linjärt samband på samma sätt som Pearson."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Svår",
+    "question": "När är paired t-test mer lämpligt än independent t-test?",
+    "correct": "När observationerna är parade, exempelvis samma personer före och efter en behandling.",
+    "wrong": [
+      "När grupperna består av helt olika personer.",
+      "När utfallet är kategoriskt med tre klasser.",
+      "När man vill göra klustring."
+    ],
+    "explanation": "Paired t-test används när observationer hör ihop parvis."
+  },
+  {
+    "category": "Statistik",
+    "difficulty": "Svår",
+    "question": "Du testar många hypoteser samtidigt. Vilket problem ökar om du inte korrigerar för multipla tester?",
+    "correct": "Risken för falskt positiva resultat.",
+    "wrong": [
+      "Risken att datasetet blir mindre.",
+      "Risken att data blir normalfördelad.",
+      "Risken att modellen blir unsupervised."
+    ],
+    "explanation": "Ju fler tester som görs, desto större blir sannolikheten att minst ett resultat blir signifikant av slump."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Lätt",
+    "question": "Vad är ett bra första steg när du får ett helt nytt dataset?",
+    "correct": "Inspektera struktur, variabler, datatyper och datakvalitet.",
+    "wrong": [
+      "Träna XGBoost direkt.",
+      "Ta bort alla rader med saknade värden.",
+      "Göra Grid Search innan du tittat på datan."
+    ],
+    "explanation": "Först bör man förstå datasetets innehåll och kvalitet innan modellering."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Medel",
+    "question": "Vilken arbetsordning är mest rimlig för ett nytt ML-projekt?",
+    "correct": "Problemförståelse → dataförståelse → preprocessing → modellering → utvärdering.",
+    "wrong": [
+      "Modellering → datainsamling → problemdefinition.",
+      "Grid Search → PCA → problemdefinition.",
+      "Utvärdering → datarensning → datainsamling."
+    ],
+    "explanation": "En strukturerad process börjar med att förstå problemet och datan."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Medel",
+    "question": "Varför bör man undersöka saknade värden innan man väljer hur de ska hanteras?",
+    "correct": "För att mönstret och orsaken till saknade värden kan påverka vilken metod som är lämplig.",
+    "wrong": [
+      "För att alla saknade värden alltid ska ersättas med noll.",
+      "För att saknade värden alltid betyder felaktig data.",
+      "För att modeller inte kan tränas på numeriska variabler."
+    ],
+    "explanation": "Missingness kan vara slumpmässig eller systematisk och kräver därför olika behandling."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Svår",
+    "question": "Varför är dataläckage ett problem?",
+    "correct": "Information som inte borde vara tillgänglig vid prediktionstid kan läcka in i träningen och ge orealistiskt bra resultat.",
+    "wrong": [
+      "Det gör alltid modellen långsammare men mer korrekt.",
+      "Det påverkar bara lagringsutrymme.",
+      "Det uppstår endast i unsupervised learning."
+    ],
+    "explanation": "Dataläckage gör utvärderingen missvisande eftersom modellen får tillgång till information den inte skulle ha i verkligheten."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Medel",
+    "question": "Varför delar man ofta data i tränings- och testdata?",
+    "correct": "För att kunna utvärdera modellen på observationer den inte tränats på.",
+    "wrong": [
+      "För att göra datasetet större.",
+      "För att undvika att använda features.",
+      "För att normalfördela data automatiskt."
+    ],
+    "explanation": "Testdata används som en mer realistisk uppskattning av generaliseringsförmåga."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Svår",
+    "question": "När bör standardisering normalt göras i en train/test-process?",
+    "correct": "Fit på träningsdata och sedan transform på både tränings- och testdata.",
+    "wrong": [
+      "Fit på hela datasetet före split.",
+      "Endast på testdata.",
+      "Efter att testresultatet rapporterats."
+    ],
+    "explanation": "Att fit:a preprocessing på hela datasetet kan läcka information från testdata."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Medel",
+    "question": "Vad är en outlier?",
+    "correct": "En observation som avviker tydligt från huvuddelen av observationerna.",
+    "wrong": [
+      "En kolumn med text.",
+      "En saknad rubrik.",
+      "En feature med exakt medelvärde."
+    ],
+    "explanation": "Outliers är extrema eller ovanliga observationer och kan vara både riktiga och felaktiga."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Svår",
+    "question": "Varför bör man inte automatiskt radera alla outliers?",
+    "correct": "De kan representera verkliga och viktiga fall snarare än fel.",
+    "wrong": [
+      "Outliers förbättrar alltid alla modeller.",
+      "Outliers finns bara i kategorisk data.",
+      "Outliers går inte att upptäcka."
+    ],
+    "explanation": "En extrem observation kan vara affärsmässigt eller vetenskapligt viktig."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Medel",
+    "question": "Vad är huvudsyftet med EDA, Exploratory Data Analysis?",
+    "correct": "Att förstå struktur, relationer, fördelningar och kvalitetsproblem i data.",
+    "wrong": [
+      "Att alltid välja Random Forest.",
+      "Att ersätta testdata.",
+      "Att skapa labels automatiskt."
+    ],
+    "explanation": "EDA hjälper till att förstå data innan formell modellering."
+  },
+  {
+    "category": "Data & EDA",
+    "difficulty": "Svår",
+    "question": "Vilket problem kan uppstå om en kategorisk variabel får helt nya kategorier i test- eller produktionsdata?",
+    "correct": "Kodningen måste kunna hantera tidigare okända kategorier.",
+    "wrong": [
+      "Modellen blir automatiskt ett neuralt nätverk.",
+      "Alla numeriska variabler försvinner.",
+      "Accuracy blir alltid 100 %."
+    ],
+    "explanation": "Preprocessing bör konfigureras så att okända kategorier inte kraschar pipeline eller feltolkas."
+  },
+  {
+    "category": "Unsupervised ML",
+    "difficulty": "Lätt",
+    "question": "Vad innebär unsupervised machine learning?",
+    "correct": "Modellen söker mönster eller struktur utan givna mål-etiketter.",
+    "wrong": [
+      "Modellen tränas alltid med känt facit.",
+      "Modellen kan endast användas för bilder.",
+      "Modellen behöver ingen data."
+    ],
+    "explanation": "Unsupervised learning används när det saknas en explicit target/label."
+  },
+  {
+    "category": "Unsupervised ML",
+    "difficulty": "Lätt",
+    "question": "Vilken metod är en klustringsalgoritm?",
+    "correct": "K-means",
+    "wrong": [
+      "Logistic Regression",
+      "Linear Regression",
+      "Random Forest Classifier"
+    ],
+    "explanation": "K-means grupperar observationer i kluster."
+  },
+  {
+    "category": "Unsupervised ML",
+    "difficulty": "Medel",
+    "question": "Vad försöker K-means minimera?",
+    "correct": "Avståndet mellan observationer och deras respektive klustercentrum.",
+    "wrong": [
+      "Antalet features till exakt två.",
+      "Antalet klasser i target.",
+      "p-värdet i en regressionsmodell."
+    ],
+    "explanation": "K-means optimerar inom-kluster-variationen, ofta baserat på kvadrerade euklidiska avstånd."
+  },
+  {
+    "category": "Unsupervised ML",
+    "difficulty": "Medel",
+    "question": "Vilken viktig parameter måste normalt väljas i K-means?",
+    "correct": "Antalet kluster, K.",
+    "wrong": [
+      "Antalet labels i testdata.",
+      "Signifikansnivån.",
+      "Antalet HTTP-anrop."
+    ],
+    "explanation": "K måste normalt bestämmas i förväg eller väljas med hjälp av exempelvis elbow- eller silhouette-analys."
+  },
+  {
+    "category": "Unsupervised ML",
+    "difficulty": "Svår",
+    "question": "Vilken fördel har DBSCAN jämfört med K-means?",
+    "correct": "DBSCAN kan hitta kluster med oregelbunden form och identifiera brus utan att K måste anges direkt.",
+    "wrong": [
+      "DBSCAN kräver alltid exakt två kluster.",
+      "DBSCAN är en supervised algoritm.",
+      "DBSCAN kan bara användas för regression."
+    ],
+    "explanation": "DBSCAN är densitetsbaserad och kan hantera mer komplexa klusterformer."
+  },
+  {
+    "category": "Unsupervised ML",
+    "difficulty": "Medel",
+    "question": "Vad är hierarchical clustering?",
+    "correct": "En metod som bygger en hierarki av kluster som ofta visualiseras med ett dendrogram.",
+    "wrong": [
+      "En regressionsmodell.",
+      "En metod för survival analysis.",
+      "En aktiveringsfunktion."
+    ],
+    "explanation": "Hierarkisk klustring bygger stegvis upp eller delar upp kluster."
+  },
+  {
+    "category": "Dimensionsreduktion",
+    "difficulty": "Lätt",
+    "question": "Varför används dimensionsreduktion?",
+    "correct": "För att representera data med färre dimensioner samtidigt som viktig struktur försöker bevaras.",
+    "wrong": [
+      "För att alltid skapa fler features.",
+      "För att ersätta all statistik.",
+      "För att göra alla targets binära."
+    ],
+    "explanation": "Dimensionsreduktion kan förenkla data, visualisering och ibland modellering."
+  },
+  {
+    "category": "Dimensionsreduktion",
+    "difficulty": "Lätt",
+    "question": "Vilken metod är en klassisk linjär dimensionsreduktionsmetod?",
+    "correct": "PCA",
+    "wrong": [
+      "K-means",
+      "XGBoost",
+      "Kafka"
+    ],
+    "explanation": "PCA hittar nya ortogonala komponenter som fångar mycket av variationen."
+  },
+  {
+    "category": "Dimensionsreduktion",
+    "difficulty": "Medel",
+    "question": "Vad representerar den första huvudkomponenten i PCA?",
+    "correct": "Den riktning i datan som förklarar så mycket varians som möjligt.",
+    "wrong": [
+      "Den första originalkolumnen.",
+      "Targetvariabeln.",
+      "Den minst viktiga observationen."
+    ],
+    "explanation": "PCA roterar koordinatsystemet till riktningar med hög varians."
+  },
+  {
+    "category": "Dimensionsreduktion",
+    "difficulty": "Svår",
+    "question": "Varför standardiserar man ofta features före PCA?",
+    "correct": "För att variabler med stora skalor annars kan dominera variansen.",
+    "wrong": [
+      "För att PCA kräver kategoriska labels.",
+      "För att standardisering skapar fler observationer.",
+      "För att PCA annars blir supervised."
+    ],
+    "explanation": "PCA är känsligt för skala eftersom metoden bygger på varians."
+  },
+  {
+    "category": "Dimensionsreduktion",
+    "difficulty": "Medel",
+    "question": "Vilken beskrivning passar bäst på t-SNE?",
+    "correct": "En icke-linjär metod som ofta används för visualisering av högdimensionell data.",
+    "wrong": [
+      "En logistisk regressionsmetod.",
+      "Ett signifikanstest.",
+      "En streamingplattform."
+    ],
+    "explanation": "t-SNE försöker bevara lokala grannskapsrelationer i en lågdimensionell representation."
+  },
+  {
+    "category": "Dimensionsreduktion",
+    "difficulty": "Svår",
+    "question": "Vad bör man vara försiktig med när man tolkar avstånd mellan separata grupper i en t-SNE-plot?",
+    "correct": "Globala avstånd och klusterstorlekar kan vara missvisande.",
+    "wrong": [
+      "t-SNE visar alltid exakta euklidiska avstånd från originalrummet.",
+      "t-SNE kan bara visa två datapunkter.",
+      "t-SNE är deterministiskt oavsett inställningar."
+    ],
+    "explanation": "t-SNE är främst bra på lokal struktur; global geometri kan förvrängas."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Lätt",
+    "question": "Vad innebär supervised machine learning?",
+    "correct": "Modellen tränas med inputdata och ett känt målutfall.",
+    "wrong": [
+      "Modellen saknar alltid target.",
+      "Modellen används bara för klustring.",
+      "Modellen kan tränas utan exempel."
+    ],
+    "explanation": "Supervised learning lär en funktion från features till ett känt target."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Medel",
+    "question": "Vilken kombination innehåller bara vanliga supervised learning-algoritmer?",
+    "correct": "Random Forest, Logistic Regression och XGBoost",
+    "wrong": [
+      "PCA, K-means och t-SNE",
+      "DBSCAN, PCA och K-means",
+      "Kafka, PCA och Logistic Regression"
+    ],
+    "explanation": "De tre modellerna i det korrekta alternativet kan tränas mot ett känt target."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Lätt",
+    "question": "Vad är huvudskillnaden mellan klassificering och regression?",
+    "correct": "Klassificering predicerar kategorier medan regression predicerar numeriska värden.",
+    "wrong": [
+      "Regression saknar target.",
+      "Klassificering kan bara användas på bilder.",
+      "Det finns ingen skillnad."
+    ],
+    "explanation": "Exempel: spam/inte spam är klassificering; huspris är regression."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Medel",
+    "question": "Vilket problem är bäst formulerat som klassificering?",
+    "correct": "Förutsäga om en kund kommer säga upp sitt abonnemang.",
+    "wrong": [
+      "Förutsäga exakt försäljningsbelopp nästa månad.",
+      "Förutsäga temperatur i grader.",
+      "Förutsäga en bostads marknadspris i kronor."
+    ],
+    "explanation": "Churn som ja/nej är ett kategoriskt target."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Medel",
+    "question": "Vilket problem är bäst formulerat som regression?",
+    "correct": "Förutsäga nästa månads försäljning i kronor.",
+    "wrong": [
+      "Spam eller inte spam.",
+      "Hund eller katt.",
+      "Sjuk eller frisk."
+    ],
+    "explanation": "Ett kontinuerligt numeriskt utfall passar regression."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Svår",
+    "question": "Vad betyder att en modell överanpassar, overfitting?",
+    "correct": "Den lär sig träningsdata mycket väl men generaliserar dåligt till nya data.",
+    "wrong": [
+      "Den presterar lika dåligt på träning och test.",
+      "Den har för få features per definition.",
+      "Den är alltid linjär."
+    ],
+    "explanation": "Overfitting uppstår när modellen fångar brus och detaljer som inte generaliserar."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Svår",
+    "question": "Vad betyder underfitting?",
+    "correct": "Modellen är för enkel eller otillräckligt tränad för att fånga relevanta mönster.",
+    "wrong": [
+      "Modellen presterar perfekt på träning men dåligt på test.",
+      "Modellen har för många datapunkter.",
+      "Modellen använder cross-validation."
+    ],
+    "explanation": "Underfitting ger ofta låg prestanda både på tränings- och testdata."
+  },
+  {
+    "category": "Supervised ML",
+    "difficulty": "Svår",
+    "question": "Vad är syftet med cross-validation?",
+    "correct": "Att uppskatta modellens generalisering mer robust genom flera train/validation-delningar.",
+    "wrong": [
+      "Att ersätta targetvariabeln.",
+      "Att skapa fler features.",
+      "Att garantera 100 % accuracy."
+    ],
+    "explanation": "Cross-validation minskar beroendet av en enda slumpmässig train/validation-split."
+  },
+  {
+    "category": "Logistisk regression",
+    "difficulty": "Lätt",
+    "question": "Vad används logistisk regression främst till?",
+    "correct": "Klassificering, ofta binär klassificering.",
+    "wrong": [
+      "Dimensionsreduktion",
+      "Klustring",
+      "Streaming"
+    ],
+    "explanation": "Logistisk regression modellerar sannolikheten för ett kategoriskt utfall."
+  },
+  {
+    "category": "Logistisk regression",
+    "difficulty": "Medel",
+    "question": "Vilket utfall passar bäst för binär logistisk regression?",
+    "correct": "Kund lämnar företaget: ja eller nej.",
+    "wrong": [
+      "Kundens exakta årsinkomst.",
+      "Antal kluster i data.",
+      "Tvådimensionella PCA-koordinater."
+    ],
+    "explanation": "Binär logistisk regression används när target har två klasser."
+  },
+  {
+    "category": "Logistisk regression",
+    "difficulty": "Medel",
+    "question": "Vilken funktion används klassiskt för att omvandla modellens linjära output till ett värde mellan 0 och 1?",
+    "correct": "Sigmoidfunktionen",
+    "wrong": [
+      "ReLU",
+      "Softplus enbart",
+      "K-means"
+    ],
+    "explanation": "Sigmoidfunktionen mappar ett reellt tal till intervallet 0–1."
+  },
+  {
+    "category": "Logistisk regression",
+    "difficulty": "Svår",
+    "question": "Vad modelleras linjärt i klassisk logistisk regression?",
+    "correct": "Log-oddsen för den positiva klassen.",
+    "wrong": [
+      "Själva klassetiketten direkt.",
+      "Antalet datapunkter.",
+      "Accuracy på testdata."
+    ],
+    "explanation": "Logistisk regression antar ett linjärt samband mellan features och log-odds."
+  },
+  {
+    "category": "Logistisk regression",
+    "difficulty": "Svår",
+    "question": "Om en logistisk modell ger sannolikheten 0,72 och tröskeln är 0,5, vilken klass väljs normalt?",
+    "correct": "Den positiva klassen.",
+    "wrong": [
+      "Den negativa klassen.",
+      "Ingen klass kan väljas.",
+      "Båda klasserna samtidigt."
+    ],
+    "explanation": "Vid en tröskel på 0,5 klassificeras sannolikheter över 0,5 normalt som positiv klass."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Lätt",
+    "question": "Vad beskriver accuracy?",
+    "correct": "Andelen av alla prediktioner som var korrekta.",
+    "wrong": [
+      "Andelen positiva prediktioner som var korrekta.",
+      "Andelen verkligt positiva som hittades.",
+      "Antalet features."
+    ],
+    "explanation": "Accuracy = korrekta prediktioner / alla prediktioner."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Lätt",
+    "question": "Vad beskriver precision?",
+    "correct": "Andelen av modellens positiva prediktioner som faktiskt var positiva.",
+    "wrong": [
+      "Andelen av alla observationer som är positiva.",
+      "Andelen verkligt positiva som hittades.",
+      "Andelen korrekta negativa endast."
+    ],
+    "explanation": "Precision = TP / (TP + FP)."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Lätt",
+    "question": "Vad beskriver recall?",
+    "correct": "Andelen av de verkligt positiva fallen som modellen hittade.",
+    "wrong": [
+      "Andelen positiva prediktioner som var korrekta.",
+      "Andelen datapunkter i träning.",
+      "Andelen features med hög importance."
+    ],
+    "explanation": "Recall = TP / (TP + FN)."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Medel",
+    "question": "När kan accuracy vara missvisande?",
+    "correct": "När klasserna är kraftigt obalanserade.",
+    "wrong": [
+      "När alla features är numeriska.",
+      "När modellen är linjär.",
+      "När datasetet innehåller fler än 100 rader."
+    ],
+    "explanation": "En modell kan få hög accuracy genom att nästan alltid välja majoritetsklassen."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Medel",
+    "question": "I ett medicinskt screeningtest där det är mycket dyrt att missa sjuka patienter, vilket mått vill man ofta prioritera?",
+    "correct": "Recall",
+    "wrong": [
+      "Precision enbart",
+      "R-squared",
+      "Silhouette score"
+    ],
+    "explanation": "Hög recall minimerar falskt negativa bland de verkligt positiva."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Medel",
+    "question": "I ett spamfilter där falska positiva innebär att viktiga mejl hamnar i spam, vilket mått är ofta särskilt viktigt?",
+    "correct": "Precision för spam-klassen",
+    "wrong": [
+      "Recall enbart oavsett konsekvens",
+      "R-squared",
+      "MSE"
+    ],
+    "explanation": "Hög precision innebär att en stor andel av det som klassas som spam faktiskt är spam."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Svår",
+    "question": "Vad är F1-score?",
+    "correct": "Det harmoniska medelvärdet av precision och recall.",
+    "wrong": [
+      "Det aritmetiska medelvärdet av accuracy och loss.",
+      "Samma sak som ROC-AUC.",
+      "Andelen true negatives."
+    ],
+    "explanation": "F1 kombinerar precision och recall och straffar obalans mellan dem."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Svår",
+    "question": "Vad visar en confusion matrix?",
+    "correct": "Antalet true positives, true negatives, false positives och false negatives.",
+    "wrong": [
+      "Endast modellens träningsförlust.",
+      "Feature importance.",
+      "Antalet hyperparametrar."
+    ],
+    "explanation": "Confusion matrix visar hur modellens klassprediktioner fördelar sig mot verkliga klasser."
+  },
+  {
+    "category": "Modellutvärdering",
+    "difficulty": "Svår",
+    "question": "Vad sammanfattar en classification report vanligtvis?",
+    "correct": "Precision, recall, F1-score och support per klass.",
+    "wrong": [
+      "Endast accuracy.",
+      "Endast modellens hyperparametrar.",
+      "PCA-komponenternas varians."
+    ],
+    "explanation": "I exempelvis scikit-learn innehåller rapporten precision, recall, F1 och support."
+  },
+  {
+    "category": "Survival analysis",
+    "difficulty": "Lätt",
+    "question": "Vad analyserar survival analysis främst?",
+    "correct": "Tid tills en händelse inträffar.",
+    "wrong": [
+      "Endast kategoriska features.",
+      "Kluster utan target.",
+      "Bildklassificering."
+    ],
+    "explanation": "Överlevnadsanalys fokuserar på time-to-event-data."
+  },
+  {
+    "category": "Survival analysis",
+    "difficulty": "Medel",
+    "question": "Vad betyder censurering i survival analysis?",
+    "correct": "Att den exakta händelsetiden inte observerats för vissa individer.",
+    "wrong": [
+      "Att observationen alltid är felaktig.",
+      "Att alla data måste tas bort.",
+      "Att target har fler än två klasser."
+    ],
+    "explanation": "Exempelvis kan en patient fortfarande leva när studien avslutas."
+  },
+  {
+    "category": "Survival analysis",
+    "difficulty": "Medel",
+    "question": "Vilken metod används ofta för att uppskatta en överlevnadskurva?",
+    "correct": "Kaplan-Meier-estimatorn",
+    "wrong": [
+      "K-means",
+      "PCA",
+      "Grid Search"
+    ],
+    "explanation": "Kaplan-Meier uppskattar sannolikheten att överleva längre än olika tidpunkter."
+  },
+  {
+    "category": "Survival analysis",
+    "difficulty": "Svår",
+    "question": "Vilken modell används ofta för att analysera hur covariates påverkar hazard över tid?",
+    "correct": "Cox proportional hazards-modellen",
+    "wrong": [
+      "K-means",
+      "Random Forest Classifier enbart",
+      "Ordinary PCA"
+    ],
+    "explanation": "Cox-modellen relaterar features till hazard utan att specificera baseline hazard parametriskt."
+  },
+  {
+    "category": "Survival analysis",
+    "difficulty": "Medel",
+    "question": "Vilket är ett typiskt survival analysis-problem utanför sjukvård?",
+    "correct": "Tid tills en maskin går sönder.",
+    "wrong": [
+      "Klassificera en bild som hund eller katt.",
+      "Reducera 100 features till två.",
+      "Beräkna medelvärdet av en kolumn."
+    ],
+    "explanation": "Time-to-failure är ett klassiskt område för survival/reliability analysis."
+  },
+  {
+    "category": "Trädmodeller",
+    "difficulty": "Lätt",
+    "question": "Hur fungerar ett beslutsträd i stora drag?",
+    "correct": "Det delar stegvis upp data baserat på villkor på features.",
+    "wrong": [
+      "Det grupperar alltid data utan target.",
+      "Det använder convolution-filter.",
+      "Det kräver en Kafka-broker."
+    ],
+    "explanation": "Observationen följer beslut genom trädet tills den når ett löv."
+  },
+  {
+    "category": "Trädmodeller",
+    "difficulty": "Medel",
+    "question": "Vad representerar ett löv i ett beslutsträd?",
+    "correct": "En slutlig prediktion eller output.",
+    "wrong": [
+      "En ny feature.",
+      "En train/test-split.",
+      "En aktiveringsfunktion."
+    ],
+    "explanation": "Löv innehåller modellens slutliga prediktion för observationer som hamnar där."
+  },
+  {
+    "category": "Trädmodeller",
+    "difficulty": "Svår",
+    "question": "Varför kan mycket djupa beslutsträd vara problematiska?",
+    "correct": "De riskerar att överanpassa träningsdata.",
+    "wrong": [
+      "De kan aldrig göra prediktioner.",
+      "De blir alltid linjära.",
+      "De kräver osupervised labels."
+    ],
+    "explanation": "Djupa träd kan fånga brus och små detaljer i träningsdata."
+  },
+  {
+    "category": "Random Forest & XGBoost",
+    "difficulty": "Lätt",
+    "question": "Vad är en viktig skillnad mellan Random Forest och XGBoost?",
+    "correct": "Random Forest bygger många träd relativt oberoende, medan XGBoost bygger träd sekventiellt.",
+    "wrong": [
+      "Random Forest använder inga träd.",
+      "XGBoost är en klustringsalgoritm.",
+      "De är exakt samma metod."
+    ],
+    "explanation": "Random Forest bygger på bagging medan XGBoost bygger på boosting."
+  },
+  {
+    "category": "Random Forest & XGBoost",
+    "difficulty": "Medel",
+    "question": "Hur kombineras prediktioner typiskt i Random Forest-klassificering?",
+    "correct": "Genom att kombinera många träds röster, ofta majoritetsröstning.",
+    "wrong": [
+      "Endast det första trädet används.",
+      "Alla träd måste ge exakt samma output.",
+      "Genom PCA."
+    ],
+    "explanation": "Random Forest aggregerar prediktioner från flera träd."
+  },
+  {
+    "category": "Random Forest & XGBoost",
+    "difficulty": "Medel",
+    "question": "Vad är grundidén bakom boosting?",
+    "correct": "Nya modeller byggs sekventiellt för att förbättra ensemblemodellens tidigare fel.",
+    "wrong": [
+      "Alla träd tränas helt oberoende och ignorerar tidigare modeller.",
+      "Target tas bort före träningen.",
+      "Endast ett enda träd används."
+    ],
+    "explanation": "Boosting förbättrar modellen stegvis."
+  },
+  {
+    "category": "Random Forest & XGBoost",
+    "difficulty": "Svår",
+    "question": "Vilken ensembleprincip är starkast förknippad med Random Forest?",
+    "correct": "Bagging",
+    "wrong": [
+      "Boosting",
+      "Clustering",
+      "Dimensionality reduction"
+    ],
+    "explanation": "Random Forest använder bootstrap-sampling och flera relativt oberoende träd."
+  },
+  {
+    "category": "Random Forest & XGBoost",
+    "difficulty": "Svår",
+    "question": "Vilken ensembleprincip är starkast förknippad med XGBoost?",
+    "correct": "Gradient boosting",
+    "wrong": [
+      "Bagging utan sekventiell förbättring",
+      "K-means",
+      "Hierarchical clustering"
+    ],
+    "explanation": "XGBoost är en optimerad implementation av gradient boosting."
+  },
+  {
+    "category": "Hyperparametrar",
+    "difficulty": "Lätt",
+    "question": "Vad innebär Grid Search?",
+    "correct": "Att systematiskt testa fördefinierade kombinationer av hyperparametrar.",
+    "wrong": [
+      "Att slumpmässigt ta bort features.",
+      "Att skapa labels.",
+      "Att alltid träna ett neuralt nätverk."
+    ],
+    "explanation": "Grid Search går igenom ett rutnät av parameterkombinationer."
+  },
+  {
+    "category": "Hyperparametrar",
+    "difficulty": "Medel",
+    "question": "Varför kombineras Grid Search ofta med cross-validation?",
+    "correct": "För att jämföra hyperparameterkombinationer med en mer robust uppskattning av generalisering.",
+    "wrong": [
+      "För att göra target kontinuerlig.",
+      "För att skapa fler datapunkter.",
+      "För att göra modellen unsupervised."
+    ],
+    "explanation": "Cross-validation minskar beroendet av en enda validation-split."
+  },
+  {
+    "category": "Hyperparametrar",
+    "difficulty": "Medel",
+    "question": "Vilken är en vanlig nackdel med Grid Search?",
+    "correct": "Det kan bli mycket beräkningskrävande.",
+    "wrong": [
+      "Det kan inte användas med supervised learning.",
+      "Det testar aldrig hyperparametrar.",
+      "Det kräver alltid bilddata."
+    ],
+    "explanation": "Antalet kombinationer växer snabbt när fler parametrar och värden läggs till."
+  },
+  {
+    "category": "Hyperparametrar",
+    "difficulty": "Svår",
+    "question": "Vad är en möjlig fördel med Randomized Search jämfört med Grid Search?",
+    "correct": "Den kan utforska ett större parameterutrymme med en begränsad beräkningsbudget.",
+    "wrong": [
+      "Den garanterar alltid den globala optimumlösningen.",
+      "Den behöver ingen modell.",
+      "Den fungerar bara för PCA."
+    ],
+    "explanation": "Randomized Search testar slumpmässiga kombinationer och kan vara effektivare i stora sökutrymmen."
+  },
+  {
+    "category": "Feature importance",
+    "difficulty": "Lätt",
+    "question": "Vad gör permutation importance i princip?",
+    "correct": "Blandar en features värden och mäter hur mycket modellens prestanda försämras.",
+    "wrong": [
+      "Raderar target.",
+      "Tränar alltid en CNN.",
+      "Mäter endast korrelation mellan features."
+    ],
+    "explanation": "En viktig feature ger ofta tydlig prestandaförsämring när dess information förstörs."
+  },
+  {
+    "category": "Feature importance",
+    "difficulty": "Medel",
+    "question": "Vad mäter trädmodellens inbyggda feature importance ofta?",
+    "correct": "Hur mycket en feature bidrar till förbättringar i trädens splits enligt modellens kriterium.",
+    "wrong": [
+      "Hur stor kausal effekt featuren har.",
+      "Hur ofta featuren är saknad.",
+      "Hur många unika värden target har."
+    ],
+    "explanation": "Impurity- eller gain-baserad importance bygger på hur splits förbättrar trädens mål."
+  },
+  {
+    "category": "Feature importance",
+    "difficulty": "Svår",
+    "question": "Varför ska feature importance inte automatiskt tolkas som kausalitet?",
+    "correct": "En feature kan vara prediktiv utan att orsaka utfallet.",
+    "wrong": [
+      "Alla prediktiva features är per definition kausala.",
+      "Kausalitet kan alltid avläsas direkt från Random Forest.",
+      "Permutation importance fungerar bara vid experiment."
+    ],
+    "explanation": "Prediktion och orsakssamband är olika frågor."
+  },
+  {
+    "category": "Feature importance",
+    "difficulty": "Svår",
+    "question": "Vad kan hända med permutation importance när två features är starkt korrelerade och bär liknande information?",
+    "correct": "Betydelsen för var och en kan underskattas eftersom den andra fortfarande bär liknande information.",
+    "wrong": [
+      "Båda får alltid maximal importance.",
+      "Modellen kan inte tränas.",
+      "Accuracy blir alltid noll."
+    ],
+    "explanation": "Korreklerade features kan ersätta varandra, vilket påverkar hur importance fördelas."
+  },
+  {
+    "category": "Reinforcement Learning",
+    "difficulty": "Lätt",
+    "question": "Vad kännetecknar Reinforcement Learning?",
+    "correct": "En agent lär sig genom handlingar och belöningar i en miljö.",
+    "wrong": [
+      "Modellen får ett facit för varje rad.",
+      "Metoden används bara för regression.",
+      "Det finns ingen interaktion med en miljö."
+    ],
+    "explanation": "Agenten försöker maximera långsiktig belöning."
+  },
+  {
+    "category": "Reinforcement Learning",
+    "difficulty": "Medel",
+    "question": "Vad är en policy i Reinforcement Learning?",
+    "correct": "En strategi som anger vilken handling agenten väljer i olika tillstånd.",
+    "wrong": [
+      "Ett statistiskt signifikanstest.",
+      "En train/test-split.",
+      "En PCA-komponent."
+    ],
+    "explanation": "Policyn beskriver agentens beslutsregel."
+  },
+  {
+    "category": "Reinforcement Learning",
+    "difficulty": "Medel",
+    "question": "Vad är exploration vs exploitation?",
+    "correct": "Balansen mellan att prova nya handlingar och att välja sådant som redan verkar ge hög belöning.",
+    "wrong": [
+      "Balansen mellan train och test.",
+      "Balansen mellan precision och recall.",
+      "Skillnaden mellan PCA och t-SNE."
+    ],
+    "explanation": "RL-agenter behöver ofta utforska för att upptäcka bättre strategier."
+  },
+  {
+    "category": "Reinforcement Learning",
+    "difficulty": "Svår",
+    "question": "Vad skiljer främst Reinforcement Learning från klassisk supervised learning?",
+    "correct": "RL lär från konsekvenser och belöningar över sekvenser av handlingar snarare än facit för varje enskilt exempel.",
+    "wrong": [
+      "RL använder aldrig data.",
+      "Supervised learning har ingen target.",
+      "Det finns ingen skillnad."
+    ],
+    "explanation": "I RL kan belöningen vara fördröjd och agentens handlingar påverkar framtida data."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Lätt",
+    "question": "Vad står ANN för?",
+    "correct": "Artificial Neural Network",
+    "wrong": [
+      "Automated Numerical Node",
+      "Adaptive Normal Network",
+      "Artificial Nearest Neighbor"
+    ],
+    "explanation": "ANN är den generella termen Artificial Neural Network."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Lätt",
+    "question": "Vad är en viktig skillnad mellan ett vanligt fullt kopplat ANN och ett CNN?",
+    "correct": "CNN använder convolution-lager som utnyttjar lokal struktur i exempelvis bilder.",
+    "wrong": [
+      "ANN kan aldrig användas för klassificering.",
+      "CNN saknar vikter.",
+      "ANN är alltid unsupervised."
+    ],
+    "explanation": "CNN är särskilt bra på strukturerad grid-data som bilder."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Medel",
+    "question": "Varför är CNN särskilt effektivt för bilddata?",
+    "correct": "Samma filter kan upptäcka lokala mönster på olika positioner i bilden.",
+    "wrong": [
+      "Varje pixel kräver en helt separat modell.",
+      "CNN behöver inga träningsdata.",
+      "CNN gör alltid dimensionsreduktion till exakt två dimensioner."
+    ],
+    "explanation": "Weight sharing och lokala receptive fields gör CNN effektivt för bildstruktur."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Lätt",
+    "question": "Vad är en aktiveringsfunktion?",
+    "correct": "En funktion som omvandlar en neurons signal och ofta introducerar icke-linjäritet.",
+    "wrong": [
+      "Ett sätt att läsa CSV-filer.",
+      "En klustringsalgoritm.",
+      "En Kafka-topic."
+    ],
+    "explanation": "Aktiveringsfunktioner gör att nätverk kan lära komplexa icke-linjära samband."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Medel",
+    "question": "Vilken aktiveringsfunktion är mycket vanlig i dolda lager?",
+    "correct": "ReLU",
+    "wrong": [
+      "Kaplan-Meier",
+      "K-means",
+      "Grid Search"
+    ],
+    "explanation": "ReLU(x) = max(0, x) är vanlig tack vare enkelhet och bra optimeringsegenskaper."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Medel",
+    "question": "Vilken aktiveringsfunktion används ofta i outputlagret för binär klassificering?",
+    "correct": "Sigmoid",
+    "wrong": [
+      "ReLU alltid",
+      "PCA",
+      "DBSCAN"
+    ],
+    "explanation": "Sigmoid ger ett värde mellan 0 och 1 som kan tolkas som sannolikhetsliknande output."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Svår",
+    "question": "Vilken aktiveringsfunktion används ofta i outputlagret för flerkklassklassificering med ömsesidigt uteslutande klasser?",
+    "correct": "Softmax",
+    "wrong": [
+      "Linear",
+      "K-means",
+      "Spearman"
+    ],
+    "explanation": "Softmax omvandlar logits till en sannolikhetsfördelning över klasser."
+  },
+  {
+    "category": "Neurala nätverk",
+    "difficulty": "Svår",
+    "question": "Varför behövs icke-linjära aktiveringsfunktioner i djupa nätverk?",
+    "correct": "Utan dem skulle flera linjära lager tillsammans fortfarande motsvara en linjär transformation.",
+    "wrong": [
+      "För att göra datasetet större.",
+      "För att ersätta loss-funktionen.",
+      "För att skapa testdata."
+    ],
+    "explanation": "Icke-linjäritet gör att nätverket kan representera komplexa funktioner."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Lätt",
+    "question": "Vad används Apache Kafka främst till?",
+    "correct": "Distribuerad hantering av event- och dataströmmar.",
+    "wrong": [
+      "Bildklassificering",
+      "PCA",
+      "Hypotesprövning"
+    ],
+    "explanation": "Kafka är en plattform för event streaming och meddelandeflöden."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Medel",
+    "question": "Varför kan Kafka vara bättre än enbart synkrona HTTP-anrop för stora kontinuerliga dataströmmar?",
+    "correct": "Producenter och konsumenter kan frikopplas och meddelanden buffras och lagras.",
+    "wrong": [
+      "HTTP kan aldrig skicka data.",
+      "Kafka kräver ingen server.",
+      "Kafka tränar automatiskt ML-modeller."
+    ],
+    "explanation": "Kafka gör det lättare att hantera asynkrona flöden, toppar och flera konsumenter."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Medel",
+    "question": "Vad är en Kafka topic?",
+    "correct": "En namngiven ström eller kategori där events publiceras.",
+    "wrong": [
+      "En aktiveringsfunktion.",
+      "En ML-hyperparameter.",
+      "Ett statistiskt test."
+    ],
+    "explanation": "Producenter skriver events till topics och konsumenter läser från dem."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Medel",
+    "question": "Vad är en producer i Kafka?",
+    "correct": "En komponent som publicerar meddelanden till Kafka.",
+    "wrong": [
+      "En komponent som bara visualiserar data.",
+      "En modell som gör regression.",
+      "En PCA-komponent."
+    ],
+    "explanation": "Producers skickar events till topics."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Medel",
+    "question": "Vad är en consumer i Kafka?",
+    "correct": "En komponent som läser och bearbetar meddelanden från Kafka.",
+    "wrong": [
+      "En komponent som alltid skapar topics.",
+      "En algoritm för klustring.",
+      "En aktiveringsfunktion."
+    ],
+    "explanation": "Consumers prenumererar på och bearbetar events."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Svår",
+    "question": "Vad är en viktig fördel med Kafka-loggens persistens?",
+    "correct": "Konsumenter kan läsa om tidigare events och bearbeta data i egen takt.",
+    "wrong": [
+      "Alla events raderas omedelbart.",
+      "Det gör systemet strikt synkront.",
+      "Det förhindrar flera konsumenter."
+    ],
+    "explanation": "Kafka lagrar events enligt retention-regler och möjliggör replay."
+  },
+  {
+    "category": "Kafka & Streaming",
+    "difficulty": "Svår",
+    "question": "Vad är en consumer group i Kafka?",
+    "correct": "En grupp consumers som delar på arbetet med partitioner i en topic.",
+    "wrong": [
+      "En samling ML-modeller.",
+      "En databas för labels.",
+      "En typ av HTTP-statuskod."
+    ],
+    "explanation": "Consumer groups gör det möjligt att skala konsumtion parallellt."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du har 500 features och vill först visualisera observationerna i två dimensioner. Vilket angreppssätt är rimligt?",
+    "correct": "Standardisera vid behov och testa exempelvis PCA eller t-SNE för visualisering.",
+    "wrong": [
+      "Använd accuracy direkt.",
+      "Gör survival analysis utan target.",
+      "Använd paired t-test på samtliga features."
+    ],
+    "explanation": "PCA och t-SNE är typiska verktyg för dimensionsreduktion och visualisering."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "En klassificeringsmodell har 98 % accuracy men bara 10 % recall för den sällsynta positiva klassen. Vad är den rimligaste tolkningen?",
+    "correct": "Accuracy döljer sannolikt dålig prestanda på minoritetsklassen.",
+    "wrong": [
+      "Modellen är perfekt.",
+      "Recall spelar ingen roll när accuracy är hög.",
+      "Problemet måste vara regression."
+    ],
+    "explanation": "Vid klassobalans kan accuracy vara hög trots att modellen missar nästan alla positiva fall."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du får 99 % accuracy på träning men 68 % på testdata. Vad misstänker du främst?",
+    "correct": "Overfitting",
+    "wrong": [
+      "Underfitting",
+      "Perfekt generalisering",
+      "Att problemet är unsupervised"
+    ],
+    "explanation": "Stor skillnad mellan train och test är ett klassiskt tecken på överanpassning."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du vill förutsäga om en patient återinskrivs inom 30 dagar. Vilken problemtyp är detta främst?",
+    "correct": "Binär klassificering",
+    "wrong": [
+      "Regression",
+      "Klustring",
+      "Dimensionsreduktion"
+    ],
+    "explanation": "Utfallet är ja/nej inom ett definierat tidsfönster."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du vill modellera exakt tid från utskrivning tills återinskrivning och vissa patienter återinskrivs aldrig under studien. Vilken metodfamilj är mest naturlig?",
+    "correct": "Survival analysis",
+    "wrong": [
+      "Vanlig K-means",
+      "PCA",
+      "Grid Search som enda modell"
+    ],
+    "explanation": "Här finns time-to-event och censurerade observationer."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du vill gruppera kunder efter köpbeteende men har inga fördefinierade kundsegment. Vilken metodtyp passar?",
+    "correct": "Unsupervised clustering",
+    "wrong": [
+      "Supervised klassificering med befintliga labels.",
+      "Binär logistisk regression utan target.",
+      "Survival analysis enbart."
+    ],
+    "explanation": "När labels saknas är klustring ett naturligt sätt att söka segment."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du vill upptäcka bedrägerier och det är mycket kostsamt att missa ett verkligt bedrägeri. Vilket klassificeringsmått bör få extra fokus?",
+    "correct": "Recall för bedrägeriklassen",
+    "wrong": [
+      "R-squared",
+      "Silhouette score",
+      "Explained variance från PCA"
+    ],
+    "explanation": "Hög recall minskar antalet falskt negativa bedrägerier."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du har flera miljoner events per minut från olika tjänster och flera system behöver konsumera samma data oberoende. Vad passar bäst?",
+    "correct": "En distribuerad event streaming-plattform som Kafka",
+    "wrong": [
+      "Endast ett synkront HTTP-anrop mellan varje par av system.",
+      "PCA.",
+      "Ett paired t-test."
+    ],
+    "explanation": "Kafka är byggt för hög genomströmning, frikoppling och flera oberoende konsumenter."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du vill optimera max_depth, learning_rate och n_estimators i XGBoost. Vad är dessa exempel på?",
+    "correct": "Hyperparametrar",
+    "wrong": [
+      "Targets",
+      "Labels från testdata",
+      "Aktiveringsfunktioner"
+    ],
+    "explanation": "Hyperparametrar väljs före eller under modelloptimering och lärs inte direkt som modellvikter."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Din modell använder en feature som råkar innehålla information om utfallet efter den tidpunkt då prediktionen egentligen ska göras. Vad är detta?",
+    "correct": "Dataläckage",
+    "wrong": [
+      "Regularisering",
+      "Bagging",
+      "Censurering"
+    ],
+    "explanation": "Framtida eller otillåten information gör modellutvärderingen orealistiskt optimistisk."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du blandar en feature slumpmässigt och modellens accuracy faller från 0,90 till 0,61. Vad tyder det på?",
+    "correct": "Modellen är starkt beroende av den featuren för sina prediktioner.",
+    "wrong": [
+      "Featuren är helt irrelevant.",
+      "Modellen har blivit unsupervised.",
+      "Det bevisar att featuren orsakar target."
+    ],
+    "explanation": "Ett stort prestandafall vid permutation indikerar hög prediktiv betydelse, men inte nödvändigtvis kausalitet."
+  },
+  {
+    "category": "Scenario",
+    "difficulty": "Svår",
+    "question": "Du har en bildklassificeringsuppgift med tusentals bilder. Vilken arkitektur är ofta ett naturligt första val?",
+    "correct": "CNN",
+    "wrong": [
+      "Kaplan-Meier",
+      "K-means som enda klassificerare",
+      "Cox regression"
+    ],
+    "explanation": "CNN utnyttjar lokal spatial struktur och vikt-delning i bilder."
+  }
+];
+
+</script>
+  <script>
+
+const app=document.getElementById("app");const QUESTIONS=window.QUESTIONS||[];const STATS_KEY="mlQuizStatsV1";const THEME_KEY="mlQuizThemeV1";
+const difficultyPoints={"Lätt":1,"Medel":2,"Svår":3};
+function defaultStats(){return{totalAnswered:0,totalCorrect:0,sessions:0,bestScorePercent:0,wrongHistory:[],questionStats:{},categoryStats:{},lastSession:null}}
+function loadStats(){try{return{...defaultStats(),...JSON.parse(localStorage.getItem(STATS_KEY)||"{}")}}catch{return defaultStats()}}
+let state={stats:loadStats(),mode:null,difficulty:"Blandad",category:"Alla",count:20,selected:[],current:0,results:[],adaptiveLevel:1,used:new Set(),startTime:null,answered:false};
+function saveStats(){localStorage.setItem(STATS_KEY,JSON.stringify(state.stats))}function pct(a,b){return b?100*a/b:0}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function modeCard(mode,icon,title,desc){return `<div class="card mode-card" onclick="chooseMode('${mode}')"><div class="mode-title">${icon} ${title}</div><div class="mode-desc">${desc}</div></div>`}
+function renderHome(){state.mode=null;app.innerHTML=`<section class="card"><h2>Välj läge</h2><p>Frågebank: <strong>${QUESTIONS.length} frågor</strong>. Statistik och felhistorik sparas lokalt i din webbläsare.</p><div class="grid">${modeCard("training","🎓","Träningsläge","Direkt feedback och förklaring efter varje fråga.")}${modeCard("exam","📝","Provläge","Ingen feedback förrän hela provet är färdigt.")}${modeCard("review","🔁","Repetera fel","Prioriterar frågor du tidigare svarat fel på.")}${modeCard("category","📚","Träna område","Välj ett specifikt ämnesområde.")}${modeCard("adaptive","⚡","Adaptiv träning","Svårigheten ändras efter dina svar och svaga områden prioriteras.")}${modeCard("stats","📊","Statistik","Se resultat per område och dina svagaste frågor.")}</div></section>`}
+window.renderHome=renderHome;
+window.chooseMode=function(mode){if(mode==="stats")return renderStats();state.mode=mode;if(mode==="adaptive")return renderAdaptiveSetup();renderSetup()}
+function titleForMode(m){return{training:"Träningsläge",exam:"Provläge",review:"Repetera tidigare fel",category:"Träna ett specifikt område",adaptive:"Adaptiv träning"}[m]||"Quiz"}
+function renderSetup(){const cats=[...new Set(QUESTIONS.map(q=>q.category))].sort();const categoryField=state.mode==="category"?`<label>Område<select id="categorySelect">${cats.map(c=>`<option>${c}</option>`).join("")}</select></label>`:"";app.innerHTML=`<section class="card"><h2>${titleForMode(state.mode)}</h2><p>Välj hur du vill köra sessionen.</p><div class="controls"><label>Svårighetsgrad<select id="difficultySelect"><option>Blandad</option><option>Lätt</option><option>Medel</option><option>Svår</option></select></label>${categoryField}<label>Antal frågor<input id="countInput" type="number" min="1" max="50" value="20"></label></div><div class="actions"><button onclick="startConfiguredQuiz()">Starta</button><button class="ghost" onclick="renderHome()">Tillbaka</button></div></section>`}
+window.startConfiguredQuiz=function(){state.difficulty=document.getElementById("difficultySelect").value;state.category=document.getElementById("categorySelect")?.value||"Alla";state.count=Math.max(1,Math.min(50,Number(document.getElementById("countInput").value||20)));state.results=[];state.current=0;state.answered=false;let pool=QUESTIONS.filter(q=>(state.difficulty==="Blandad"||q.difficulty===state.difficulty)&&(state.category==="Alla"||q.category===state.category));if(state.mode==="review"){const wrong=new Set(state.stats.wrongHistory||[]);const rp=pool.filter(q=>wrong.has(q.question));if(rp.length)pool=rp}state.selected=shuffle(pool).slice(0,Math.min(state.count,pool.length));if(!state.selected.length){app.innerHTML=`<section class="card"><h2>Inga frågor hittades</h2><button onclick="renderHome()">Tillbaka</button></section>`;return}renderQuestion()}
+function renderAdaptiveSetup(){app.innerHTML=`<section class="card"><h2>Adaptiv träning</h2><p>Du börjar på medelnivå. Rätt svar ökar svårigheten och fel svar sänker den. Tidigare svaga ämnen prioriteras.</p><div class="controls"><label>Antal frågor<input id="countInput" type="number" min="5" max="50" value="20"></label></div><div class="actions"><button onclick="startAdaptive()">Starta adaptiv träning</button><button class="ghost" onclick="renderHome()">Tillbaka</button></div></section>`}
+window.startAdaptive=function(){state.count=Math.max(5,Math.min(50,Number(document.getElementById("countInput").value||20)));state.results=[];state.current=0;state.adaptiveLevel=1;state.used=new Set();state.selected=[];nextAdaptiveQuestion()}
+function nextAdaptiveQuestion(){if(state.current>=state.count)return finishQuiz();const levels=["Lätt","Medel","Svår"],targetDiff=levels[state.adaptiveLevel],cats=[...new Set(QUESTIONS.map(q=>q.category))];const ranked=cats.map(cat=>{const s=state.stats.categoryStats?.[cat];const weakness=(!s||!s.seen)?0.55:1-s.correct/s.seen;return{cat,score:weakness+Math.random()*.25}}).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.cat);let candidates=QUESTIONS.filter(q=>q.difficulty===targetDiff&&!state.used.has(q.question)&&ranked.includes(q.category));if(!candidates.length)candidates=QUESTIONS.filter(q=>q.difficulty===targetDiff&&!state.used.has(q.question));if(!candidates.length)candidates=QUESTIONS.filter(q=>!state.used.has(q.question));if(!candidates.length)return finishQuiz();const q=candidates[Math.floor(Math.random()*candidates.length)];state.used.add(q.question);state.selected[state.current]=q;renderQuestion()}
+function renderQuestion(){const q=state.selected[state.current],answers=shuffle([q.correct,...q.wrong]);state.startTime=performance.now();state.answered=false;const total=state.mode==="adaptive"?state.count:state.selected.length;app.innerHTML=`<section class="card"><div class="quiz-head"><div><div class="eyebrow">FRÅGA ${state.current+1} AV ${total}</div><div class="badges"><span class="badge">${q.category}</span><span class="badge">${q.difficulty}</span></div></div><div class="meta">Rätt hittills: ${state.results.filter(r=>r.correct).length}/${state.results.length}</div></div><div class="progress"><div style="width:${100*state.current/total}%"></div></div><div class="question">${q.question}</div><div class="answers">${answers.map((a,i)=>`<button class="answer" data-answer="${encodeURIComponent(a)}" onclick="answerQuestion(this,'${encodeURIComponent(a)}')">${String.fromCharCode(65+i)}) ${a}</button>`).join("")}</div><div id="feedback"></div><div class="actions"><button class="ghost" onclick="finishQuiz()">Avsluta session</button></div></section>`}
+window.answerQuestion=function(btn,encoded){if(state.answered)return;state.answered=true;const answer=decodeURIComponent(encoded),q=state.selected[state.current],correct=answer===q.correct,elapsed=(performance.now()-state.startTime)/1000;state.results.push({correct,seconds:elapsed,question:q,points:difficultyPoints[q.difficulty]});updateStats(q,correct);document.querySelectorAll(".answer").forEach(b=>{const val=decodeURIComponent(b.dataset.answer);if(val===q.correct)b.classList.add("correct");else if(b===btn&&!correct)b.classList.add("wrong");b.disabled=true});if(state.mode==="adaptive"){if(correct&&state.adaptiveLevel<2)state.adaptiveLevel++;if(!correct&&state.adaptiveLevel>0)state.adaptiveLevel--}if(state.mode!=="exam"){document.getElementById("feedback").innerHTML=`<div class="feedback"><strong class="${correct?"good":"bad"}">${correct?"Rätt!":"Fel."}</strong>${!correct?`<div style="margin-top:8px"><strong>Rätt svar:</strong> ${q.correct}</div>`:""}<p><strong>Förklaring:</strong> ${q.explanation}</p></div>`}const total=state.mode==="adaptive"?state.count:state.selected.length,isLast=state.current+1>=total;document.querySelector(".actions").insertAdjacentHTML("afterbegin",`<button onclick="${isLast?"finishQuiz()":"goNext()"}">${isLast?"Visa resultat":"Nästa fråga"}</button>`)}
+window.goNext=function(){state.current++;state.mode==="adaptive"?nextAdaptiveQuestion():renderQuestion()}
+function updateStats(q,correct){const s=state.stats;s.totalAnswered++;if(correct)s.totalCorrect++;s.questionStats[q.question]??={seen:0,correct:0,wrong:0};s.questionStats[q.question].seen++;s.questionStats[q.question].correct+=correct?1:0;s.questionStats[q.question].wrong+=correct?0:1;s.categoryStats[q.category]??={seen:0,correct:0};s.categoryStats[q.category].seen++;s.categoryStats[q.category].correct+=correct?1:0;if(!correct){s.wrongHistory.push(q.question);s.wrongHistory=s.wrongHistory.slice(-300)}saveStats()}
+window.finishQuiz=function(){if(!state.results.length)return renderHome();const correct=state.results.filter(r=>r.correct).length,total=state.results.length,percent=pct(correct,total),earned=state.results.filter(r=>r.correct).reduce((s,r)=>s+r.points,0),maxPoints=state.results.reduce((s,r)=>s+r.points,0),avg=state.results.reduce((s,r)=>s+r.seconds,0)/total;state.stats.sessions++;state.stats.bestScorePercent=Math.max(state.stats.bestScorePercent||0,percent);state.stats.lastSession=new Date().toISOString();saveStats();const byCat={};state.results.forEach(r=>{byCat[r.question.category]??={correct:0,total:0};byCat[r.question.category].total++;if(r.correct)byCat[r.question.category].correct++});let examReview="";if(state.mode==="exam"){examReview=`<div class="card" style="margin-top:16px"><h2>Facit</h2>${state.results.map((r,i)=>`<div style="padding:12px 0;border-bottom:1px solid var(--border)"><strong>${r.correct?"✓":"✗"} Fråga ${i+1}</strong><div class="meta">${r.question.question}</div>${!r.correct?`<div><strong>Rätt svar:</strong> ${r.question.correct}</div>`:""}<p>${r.question.explanation}</p></div>`).join("")}</div>`}app.innerHTML=`<section class="card"><h2>Resultat</h2><div class="stat-grid"><div class="stat"><div class="num">${correct}/${total}</div><div class="meta">Rätt svar</div></div><div class="stat"><div class="num">${percent.toFixed(1)}%</div><div class="meta">Träffsäkerhet</div></div><div class="stat"><div class="num">${earned}/${maxPoints}</div><div class="meta">Viktade poäng</div></div><div class="stat"><div class="num">${avg.toFixed(1)}s</div><div class="meta">Snitt per fråga</div></div></div><h2 style="margin-top:24px">Per område</h2><table class="table"><thead><tr><th>Område</th><th>Rätt</th><th>Resultat</th></tr></thead><tbody>${Object.entries(byCat).sort().map(([cat,v])=>`<tr><td>${cat}</td><td>${v.correct}/${v.total}</td><td>${pct(v.correct,v.total).toFixed(1)}%</td></tr>`).join("")}</tbody></table><div class="actions"><button onclick="renderHome()">Huvudmeny</button><button class="secondary" onclick="chooseMode('review')">Repetera fel</button></div></section>${examReview}`}
+function renderStats(){const s=state.stats;if(!s.totalAnswered){app.innerHTML=`<section class="card"><h2>Statistik</h2><p>Ingen statistik ännu. Kör ett quiz först.</p><button onclick="renderHome()">Tillbaka</button></section>`;return}const rows=Object.entries(s.categoryStats||{}).map(([cat,v])=>({cat,correct:v.correct,seen:v.seen,rate:pct(v.correct,v.seen)})).sort((a,b)=>a.rate-b.rate),hardest=Object.entries(s.questionStats||{}).filter(([,v])=>v.seen>=2).map(([question,v])=>({question,seen:v.seen,rate:pct(v.correct,v.seen)})).sort((a,b)=>a.rate-b.rate).slice(0,5);app.innerHTML=`<section class="card"><h2>Din statistik</h2><div class="stat-grid"><div class="stat"><div class="num">${s.totalAnswered}</div><div class="meta">Besvarade</div></div><div class="stat"><div class="num">${pct(s.totalCorrect,s.totalAnswered).toFixed(1)}%</div><div class="meta">Totalt rätt</div></div><div class="stat"><div class="num">${s.sessions}</div><div class="meta">Sessioner</div></div><div class="stat"><div class="num">${(s.bestScorePercent||0).toFixed(1)}%</div><div class="meta">Bästa session</div></div></div><h2>Per område</h2><table class="table"><thead><tr><th>Område</th><th>Rätt</th><th>Resultat</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.cat}</td><td>${r.correct}/${r.seen}</td><td class="${r.rate<65?"bad":"good"}">${r.rate.toFixed(1)}%</td></tr>`).join("")}</tbody></table>${hardest.length?`<h2 style="margin-top:24px">Svåraste frågor</h2>${hardest.map(h=>`<div style="padding:10px 0;border-bottom:1px solid var(--border)"><strong>${h.rate.toFixed(1)}% rätt</strong><div class="meta">${h.question}</div></div>`).join("")}`:""}<div class="actions"><button onclick="renderHome()">Tillbaka</button><button class="secondary" onclick="chooseMode('review')">Repetera fel</button><button class="danger" onclick="resetStats()">Nollställ statistik</button></div></section>`}
+window.resetStats=function(){if(!confirm("Är du säker på att du vill nollställa all sparad statistik?"))return;state.stats=defaultStats();saveStats();renderStats()}
+const themeBtn=document.getElementById("themeBtn");function applyTheme(theme){document.documentElement.classList.toggle("dark",theme==="dark");themeBtn.textContent=theme==="dark"?"☀":"☾";localStorage.setItem(THEME_KEY,theme)}themeBtn.addEventListener("click",()=>applyTheme(document.documentElement.classList.contains("dark")?"light":"dark"));applyTheme(localStorage.getItem(THEME_KEY)||"light");renderHome();
+
+</script>
+</body>
+</html>
